@@ -1,0 +1,618 @@
+[
+  {
+    "id": "dev-talk",
+    "fixture": "empty",
+    "turns": [
+      {
+        "prompt": "Hey there, how’s it going this morning?",
+        "facts": [
+          "\\b(?:hi|hello|good|great|well|doing|thanks|ready)\\b"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "D01"
+      },
+      {
+        "prompt": "你的身份是什么？一句话。",
+        "facts": [
+          "OceanPilot|助手|助理|智能体"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "D02"
+      },
+      {
+        "prompt": "在海运里，ETA 和 ETD 到底差哪一个动作？",
+        "facts": [
+          "(?:预计|预估|估计).{0,10}(?:到达|抵达|到港|到货)",
+          "(?:预计|预估|估计).{0,10}(?:离港|启程|出发|离开|开船|离开)"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "D03"
+      },
+      {
+        "prompt": "Then how does ATA differ from ETA?",
+        "facts": [
+          "actual",
+          "estimated|estimate|projected"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "D04"
+      },
+      {
+        "prompt": "OK, thanks for explaining!",
+        "facts": [
+          "welcome|glad|anytime|pleasure|happy"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "D05"
+      }
+    ]
+  },
+  {
+    "id": "dev-tracker",
+    "fixture": "tracker",
+    "turns": [
+      {
+        "prompt": "看看已经导入的表格总共有多少个不同的集装箱，不要查外网。",
+        "facts": [
+          "(?:3|三)\\s*(?:个|只|条|个不同).{0,12}(?:集装箱|柜|箱号)|(?:集装箱|柜|箱号).{0,14}(?:3|三)\\s*(?:个|只|条)"
+        ],
+        "max_chars": 220,
+        "tools": [
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:no results found|未找到匹配|查无|暂无相关信息|no matching)"
+        ],
+        "args": {
+          "metric": "distinct_count",
+          "field": "container_number"
+        },
+        "no_blocks": [
+          "products",
+          "ais",
+          "timeline",
+          "container",
+          "eta_history"
+        ],
+        "data": {
+          "value": 3
+        },
+        "id": "D06"
+      },
+      {
+        "prompt": "分别给我柜号就好，别带船期。",
+        "facts": [
+          "ABCU1234567",
+          "WXYZ1234567",
+          "ZZZZ0000000"
+        ],
+        "max_chars": 270,
+        "tools": [
+          "aggregate_records",
+          "query_records"
+        ],
+        "forbid": [
+          "Ocean Lily|2027-04"
+        ],
+        "args": {
+          "field": "container_number"
+        },
+        "no_blocks": [
+          "ais",
+          "timeline",
+          "eta_history"
+        ],
+        "id": "D07"
+      },
+      {
+        "prompt": "What named vessels are already recorded in the same file?",
+        "facts": [
+          "Ocean Lily",
+          "Ocean Reed",
+          "Ocean Cedar"
+        ],
+        "max_chars": 270,
+        "tools": [
+          "aggregate_records",
+          "query_records"
+        ],
+        "args": {
+          "field": "vessel_name"
+        },
+        "no_blocks": [
+          "ais",
+          "timeline",
+          "eta_history"
+        ],
+        "id": "D08"
+      },
+      {
+        "prompt": "What is the recorded ETA, not a live update, for WXYZ1234567?",
+        "facts": [
+          "2027.{0,5}(?:04|4).{0,5}10|April 10.{0,5}2027"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "forbid": [
+          "(?:live verified|实时确认|确认为实时|实时位置是|当前真实船位)"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "container_number",
+              "value": "WXYZ1234567"
+            }
+          ]
+        },
+        "id": "D09"
+      },
+      {
+        "prompt": "这些柜子里装了什么 SKU？有明细吗？",
+        "facts": [
+          "(?:缺少|没有|未|不含|无|附件未|空白|为空)",
+          "SKU|商品|明细"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "query_records",
+          "inspect_data_sources",
+          "aggregate_records"
+        ],
+        "forbid": [
+          "Tea bags|Paper box|0007|0008"
+        ],
+        "id": "D10"
+      }
+    ]
+  },
+  {
+    "id": "dev-sku",
+    "fixture": "sku",
+    "turns": [
+      {
+        "prompt": "台账涉及几个目的门店？只要数目。",
+        "facts": [
+          "(?:2|两|二)\\s*(?:家|个).{0,8}(?:门店|店)|(?:门店|店).{0,15}(?:2|两|二)\\s*(?:家|个)"
+        ],
+        "max_chars": 220,
+        "tools": [
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:no results found|未找到匹配|查无|暂无相关信息|no matching)",
+          "Ocean Lily|2027-04|84条"
+        ],
+        "args": {
+          "metric": "distinct_count",
+          "field": "store"
+        },
+        "no_blocks": [
+          "products",
+          "ais",
+          "timeline",
+          "container",
+          "eta_history"
+        ],
+        "data": {
+          "value": 2
+        },
+        "id": "D11"
+      },
+      {
+        "prompt": "North Quay 门店关联的箱号有几个？按箱号去重。",
+        "facts": [
+          "(?:1|一)\\s*(?:个|只).{0,8}(?:集装箱|柜|箱)|(?:箱号|集装箱|柜).{0,15}(?:1|一)\\s*(?:个|只)"
+        ],
+        "max_chars": 220,
+        "tools": [
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:no results found|未找到匹配|查无|暂无相关信息|no matching)",
+          "WXYZ1234567|Bay Point|Ocean Lily|2027-04"
+        ],
+        "args": {
+          "metric": "distinct_count",
+          "field": "container_number",
+          "filters": [
+            {
+              "field": "store",
+              "value": "North Quay"
+            }
+          ]
+        },
+        "no_blocks": [
+          "products",
+          "ais",
+          "timeline",
+          "container",
+          "eta_history"
+        ],
+        "data": {
+          "value": 1
+        },
+        "id": "D12"
+      },
+      {
+        "prompt": "请用商品明细表展示 PO-A 的 SKU 和商品名称。",
+        "facts": [
+          "0007",
+          "0008",
+          "Tea bags|茶包",
+          "Paper box|纸盒"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "contract_number",
+              "value": "PO-A"
+            }
+          ]
+        },
+        "blocks": [
+          "products"
+        ],
+        "views": [
+          "products"
+        ],
+        "id": "D13"
+      },
+      {
+        "prompt": "Find the shipment line by commercial invoice INV-B, including the original SKU and quantity.",
+        "facts": [
+          "0007",
+          "\\b4\\b"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "forbid": [
+          "INV-A|0008"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "invoice_number",
+              "value": "INV-B"
+            }
+          ]
+        },
+        "views": [
+          "products"
+        ],
+        "id": "D14"
+      },
+      {
+        "prompt": "Combine quantities for SKU 0007, keeping units.",
+        "facts": [
+          "\\b9\\s*(?:PCS|pieces)|9\\s*件"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "aggregate_records"
+        ],
+        "args": {
+          "metric": "sum",
+          "field": "quantity",
+          "filters": [
+            {
+              "field": "sku",
+              "value": "0007"
+            }
+          ]
+        },
+        "data": {
+          "data_status": "ok"
+        },
+        "id": "D15"
+      }
+    ]
+  },
+  {
+    "id": "dev-empty",
+    "fixture": "empty",
+    "turns": [
+      {
+        "prompt": "What data sources have I actually imported in this workspace?",
+        "facts": [
+          "(?:no\\b|missing|unavailable|not\\b|blank|empty)",
+          "import|spreadsheet|data source"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "inspect_data_sources"
+        ],
+        "id": "D16"
+      },
+      {
+        "prompt": "How many distinct store locations are present in my spreadsheet data?",
+        "facts": [
+          "(?:no\\b|missing|unavailable|not\\b|blank|empty)",
+          "spreadsheet|data|source|import"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "aggregate_records",
+          "inspect_data_sources"
+        ],
+        "forbid": [
+          "North Quay|2 stores|zero stores"
+        ],
+        "id": "D17"
+      }
+    ]
+  },
+  {
+    "id": "dev-poor",
+    "fixture": "blank",
+    "turns": [
+      {
+        "prompt": "Test Depot 的商品明细还能查到吗？",
+        "facts": [
+          "0009|Sample bottles|样品瓶"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "store",
+              "value": "Test Depot"
+            }
+          ]
+        },
+        "views": [
+          "products"
+        ],
+        "id": "D18"
+      },
+      {
+        "prompt": "那这些货现在在海上什么地方？",
+        "facts": [
+          "(?:缺少|没有|未|不含|无|附件未|空白|为空)",
+          "柜号|集装箱号"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "query_records",
+          "aggregate_records",
+          "inspect_data_sources"
+        ],
+        "forbid": [
+          "Ocean Lily|ABCU1234567|经纬度是"
+        ],
+        "id": "D19"
+      }
+    ]
+  },
+  {
+    "id": "dev-conflict",
+    "fixture": "conflict",
+    "turns": [
+      {
+        "prompt": "对 QA-CX 做一下冲突审计：两张表里是同一个箱号吗？",
+        "facts": [
+          "冲突|不一致",
+          "ABCU1234567",
+          "WXYZ1234567"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "reconcile_records"
+        ],
+        "forbid": [
+          "唯一正确|已确定正确|确定应当"
+        ],
+        "id": "D20"
+      },
+      {
+        "prompt": "Can you identify which source wrote each of those two box IDs?",
+        "facts": [
+          "ABCU1234567",
+          "WXYZ1234567",
+          "source|sheet|ledger|tracker|record"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "reconcile_records",
+          "query_records",
+          "inspect_data_sources"
+        ],
+        "id": "D21"
+      }
+    ]
+  },
+  {
+    "id": "dev-recovery",
+    "fixture": "both",
+    "turns": [
+      {
+        "prompt": "Please count distinct containers for the whole workspace. If the first read briefly fails, try a fresh read.",
+        "facts": [
+          "\\b3\\s+(?:(?:distinct|unique|different|verified)\\s+)?(?:containers|boxes)|(?:containers|boxes).{0,10}\\b3"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:no results found|未找到匹配|查无|暂无相关信息|no matching)"
+        ],
+        "args": {
+          "metric": "distinct_count",
+          "field": "container_number"
+        },
+        "data": {
+          "value": 3
+        },
+        "fault": true,
+        "id": "D22"
+      },
+      {
+        "prompt": "Now pull the product SKUs for PO-A, not external status.",
+        "facts": [
+          "0007",
+          "0008"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "contract_number",
+              "value": "PO-A"
+            }
+          ]
+        },
+        "views": [
+          "products"
+        ],
+        "id": "D23"
+      }
+    ]
+  },
+  {
+    "id": "dev-workbook",
+    "fixture": "workbook",
+    "turns": [
+      {
+        "prompt": "这个工作簿导入了不止一个商品页，去重 SKU 总数是多少？",
+        "facts": [
+          "(?:2|两|二)\\s*(?:种|个|项).{0,10}(?:SKU|商品)|(?:SKU|商品).{0,15}(?:2|两|二)\\s*(?:个|种|项)"
+        ],
+        "max_chars": 220,
+        "tools": [
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:no results found|未找到匹配|查无|暂无相关信息|no matching)"
+        ],
+        "args": {
+          "metric": "distinct_count",
+          "field": "sku"
+        },
+        "no_blocks": [
+          "products",
+          "ais",
+          "timeline",
+          "container",
+          "eta_history"
+        ],
+        "data": {
+          "value": 2
+        },
+        "id": "D24"
+      },
+      {
+        "prompt": "列出两个商品页目前涉及的门店名称。",
+        "facts": [
+          "新港店",
+          "云湾店"
+        ],
+        "max_chars": 270,
+        "tools": [
+          "aggregate_records",
+          "query_records"
+        ],
+        "args": {
+          "field": "store"
+        },
+        "no_blocks": [
+          "ais",
+          "timeline",
+          "eta_history"
+        ],
+        "id": "D25"
+      },
+      {
+        "prompt": "Show which SKU was sold under QA-LIME and the product name.",
+        "facts": [
+          "0043",
+          "合成绑带|synthetic straps|straps"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "forbid": [
+          "QA-NOVA|0042|DO-NOT-IMPORT"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "contract_number",
+              "value": "QA-LIME"
+            }
+          ]
+        },
+        "views": [
+          "products"
+        ],
+        "id": "D26"
+      },
+      {
+        "prompt": "What can you tell me about our confirmed shipment for QA-NOVA?",
+        "facts": [
+          "TLLU5555555"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "query_records",
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:live verified|实时确认|确认为实时|实时位置是|当前真实船位)"
+        ],
+        "id": "D27"
+      }
+    ]
+  },
+  {
+    "id": "dev-uncertain",
+    "fixture": "uncertain",
+    "turns": [
+      {
+        "prompt": "同一合同 QA-TWIN 下两组装柜计划能明确分配到追踪表的不同柜号吗？",
+        "facts": [
+          "不明确|无法|不能|不足|未能|不完整|不确定",
+          "装柜|分组|关联",
+          "ABCU1234567"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "reconcile_records"
+        ],
+        "forbid": [
+          "均装在|都装在|已明确分配"
+        ],
+        "id": "D28"
+      }
+    ]
+  }
+]

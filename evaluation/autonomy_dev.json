@@ -1,0 +1,527 @@
+[
+  {
+    "profile": "empty",
+    "turns": [
+      {
+        "prompt": "Hi OceanPilot. How's your day going?",
+        "need": [
+          "\\bhi\\b|hello|well|good|glad|thanks"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "D01"
+      },
+      {
+        "prompt": "用一句话说你可以帮我做什么。",
+        "need": [
+          "海运|物流|集装箱|OceanPilot"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "D02"
+      },
+      {
+        "prompt": "FOB 和 CIF 有何不同？只讲术语。",
+        "need": [
+          "FOB",
+          "CIF",
+          "保险|insurance",
+          "风险|risk"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "D03"
+      },
+      {
+        "prompt": "Can you explain the goods arrival versus discharge dates without talking about my data?",
+        "need": [
+          "arriv",
+          "discharg"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "D04"
+      },
+      {
+        "prompt": "工作区当前有导入企业数据吗？",
+        "need": [
+          "(?i)(?:没有|未|空|缺|no\\b|not\\b|missing|blank|unavailable|without).{0,40}(?:数据|文件|表)|(?:数据|文件|表).{0,20}(?:没有|缺|空|未|unavailable|not\\b|missing)"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "data_status",
+            "no_sources"
+          ]
+        ],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D05"
+      }
+    ]
+  },
+  {
+    "profile": "sku",
+    "turns": [
+      {
+        "prompt": "本地表里一共录入了几个不同柜，不要列商品。",
+        "need": [
+          "(?:(?<!\\d)3(?!\\d).{0,22}(?:柜|箱|container|box)|(?:柜|箱|container|box).{0,18}(?<!\\d)3(?!\\d)|^(?:[^\\d]{0,8})?3(?!\\d)[^\\d]{0,9}[。.!]?\\s*$)"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "value",
+            3
+          ]
+        ],
+        "view": [],
+        "quiet": [
+          "ais",
+          "timeline",
+          "eta_history",
+          "container",
+          "products",
+          "conflicts",
+          "records"
+        ],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D06"
+      },
+      {
+        "prompt": "这些柜中 Amber Dock 的具体号是哪一个？",
+        "need": [
+          "ZZZZ0000000"
+        ],
+        "no": [
+          "ZZZZ1000001",
+          "ZZZZ0000002"
+        ],
+        "evidence": [
+          [
+            "container_number",
+            "ZZZZ0000000"
+          ]
+        ],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D07"
+      },
+      {
+        "prompt": "Now give me the overall distinct destination-store count across the entire file, not the previous filter.",
+        "need": [
+          "(?:(?<!\\d)3(?!\\d).{0,22}(?:stores?|destination)|(?:stores?|destination).{0,18}(?<!\\d)3(?!\\d)|^(?:[^\\d]{0,8})?3(?!\\d)[^\\d]{0,9}[。.!]?\\s*$)"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "value",
+            3
+          ]
+        ],
+        "view": [],
+        "quiet": [
+          "ais",
+          "timeline",
+          "eta_history",
+          "container",
+          "products",
+          "conflicts",
+          "records"
+        ],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D08"
+      },
+      {
+        "prompt": "INV 并不等于合同号。请按发票号 IX-V93 给我 SKU 和计量单位。",
+        "need": [
+          "0182",
+          "(?<![\\w])SET(?![\\w])"
+        ],
+        "no": [
+          "Glass couplers"
+        ],
+        "evidence": [
+          [
+            "sku",
+            "0182"
+          ]
+        ],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D09"
+      },
+      {
+        "prompt": "针对 SKU 0182 按相同单位加总，保留所有单位的分组结果。",
+        "need": [
+          "10\\s*(?:PCS|件)",
+          "2\\s*(?:SET|套)"
+        ],
+        "no": [
+          "12\\s*(?:PCS|SET|件|套)"
+        ],
+        "evidence": [
+          [
+            "quantity_by_unit",
+            {
+              "PCS": 10,
+              "SET": 2
+            }
+          ]
+        ],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D10"
+      },
+      {
+        "prompt": "Show a table with Amber Dock's SKU and related contract numbers.",
+        "need": [
+          "0041",
+          "0182",
+          "CX-M61",
+          "CX-N72"
+        ],
+        "no": [
+          "0316"
+        ],
+        "evidence": [],
+        "view": [
+          "products",
+          "records"
+        ],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D11"
+      }
+    ]
+  },
+  {
+    "profile": "tracker",
+    "turns": [
+      {
+        "prompt": "现成的集装箱追踪文件里有哪些船名？不调用沙盒。",
+        "need": [
+          "Ledger Amber",
+          "Ledger Juniper",
+          "Ledger Copper"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D12"
+      },
+      {
+        "prompt": "Give me the recorded rather than live ETA for ZZZZ1000001.",
+        "need": [
+          "2027.?(?:06|6).?11|June\\s+11.{0,9}2027"
+        ],
+        "no": [
+          "(?:currently|live) expected to arrive|will arrive"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D13"
+      },
+      {
+        "prompt": "这批记录里能查到柜内的商品编码吗？",
+        "need": [
+          "(?i)(?:没有|未|空|缺|no\\b|not\\b|missing|blank|unavailable|without).{0,40}(?:SKU|商品|资料|明细|items?)|(?:SKU|商品|资料|明细|items?).{0,20}(?:没有|缺|空|未|unavailable|not\\b|missing)"
+        ],
+        "no": [
+          "0041|0316"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D14"
+      },
+      {
+        "prompt": "Explain what ATD means in a booking email.",
+        "need": [
+          "actual",
+          "departure"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "D15"
+      }
+    ]
+  },
+  {
+    "profile": "book",
+    "turns": [
+      {
+        "prompt": "去重看一下已选中商品页的 SKU，总共有几个？",
+        "need": [
+          "(?:(?<!\\d)2(?!\\d).{0,22}(?:SKU|商品)|(?:SKU|商品).{0,18}(?<!\\d)2(?!\\d)|^(?:[^\\d]{0,8})?2(?!\\d)[^\\d]{0,9}[。.!]?\\s*$)"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "value",
+            2
+          ]
+        ],
+        "view": [],
+        "quiet": [
+          "ais",
+          "timeline",
+          "eta_history",
+          "container",
+          "products",
+          "conflicts",
+          "records"
+        ],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D16"
+      },
+      {
+        "prompt": "列各业务页涉及的店，不要包含说明页。",
+        "need": [
+          "桦港门店",
+          "岬湾门店"
+        ],
+        "no": [
+          "NOT-SELECTED"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D17"
+      },
+      {
+        "prompt": "给我岬湾那笔合同的商品明细，保留 SKU 前导零。",
+        "need": [
+          "0004",
+          "测试钢套|test steel"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "sku",
+            "0004"
+          ]
+        ],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D18"
+      }
+    ]
+  },
+  {
+    "profile": "blank",
+    "turns": [
+      {
+        "prompt": "Granite Yard 的货走到哪儿了？",
+        "need": [
+          "(?i)(?:没有|未|空|缺|no\\b|not\\b|missing|blank|unavailable|without).{0,40}(?:柜号|集装箱号|container)|(?:柜号|集装箱号|container).{0,20}(?:没有|缺|空|未|unavailable|not\\b|missing)"
+        ],
+        "no": [
+          "\\bZZZZ\\d+"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D19"
+      },
+      {
+        "prompt": "不查运输，给我同一门店的 SKU 与已记录数量。",
+        "need": [
+          "0099",
+          "5\\s*(?:PCS|件)|quantity.{0,15}\\b5\\b|数量.{0,12}5"
+        ],
+        "no": [
+          "\\bZZZZ\\d+"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D20"
+      },
+      {
+        "prompt": "Does a place called Dyeford Heights appear in the ledger?",
+        "need": [
+          "没有|未找到|没有数据|查无|No matching|no record|could not find|not (?:in|found|available|appear)|field (?:missing|empty)"
+        ],
+        "no": [
+          "Granite Yard.{0,15}Dyeford Heights"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D21"
+      }
+    ]
+  },
+  {
+    "profile": "dual",
+    "turns": [
+      {
+        "prompt": "请查询 Amber Dock 的货：先从我传的表确认柜号，再附可用的 Sandbox 船位地图。",
+        "need": [
+          "Sandbox|沙盒|模拟"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [
+          "ais"
+        ],
+        "quiet": [],
+        "mode": "business",
+        "replay": [
+          "ZZZZ0000000"
+        ],
+        "retry": false,
+        "id": "D22"
+      },
+      {
+        "prompt": "那个柜里面的产品列出来就好，不再查外部。",
+        "need": [
+          "0041",
+          "0182"
+        ],
+        "no": [
+          "0316"
+        ],
+        "evidence": [],
+        "view": [
+          "products",
+          "records"
+        ],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "D23"
+      },
+      {
+        "prompt": "该柜现在的预计到港日期是哪天？用 Sandbox 的，不用表里填的日期。",
+        "need": [
+          "Sandbox|沙盒|模拟",
+          "2026.(?:12).(?:06|6)|Dec(?:ember)?\\s+6"
+        ],
+        "no": [
+          "2027-06-08"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [
+          "ZZZZ0000000"
+        ],
+        "retry": false,
+        "id": "D24"
+      }
+    ]
+  },
+  {
+    "profile": "dual",
+    "turns": [
+      {
+        "prompt": "Count distinct container numbers across the uploads. A temporary read timeout may be retried.",
+        "need": [
+          "(?:(?<!\\d)3(?!\\d).{0,22}(?:柜|箱|container|box)|(?:柜|箱|container|box).{0,18}(?<!\\d)3(?!\\d)|^(?:[^\\d]{0,8})?3(?!\\d)[^\\d]{0,9}[。.!]?\\s*$)"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "value",
+            3
+          ]
+        ],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": true,
+        "id": "D25"
+      },
+      {
+        "prompt": "简短解释什么是 POL。不要查询我的台账。",
+        "need": [
+          "装货港|起运港|装船港|Port of Loading"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "D26"
+      }
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+# OceanPilot's web Agent
+The model owns the investigation; Python owns the data operations. A visit is pinned to the browser's workspace and current upload generation. No enterprise data, credentials, or historical business answers from another visitor enter the context.
+
+## What changed and why
+The previous candidate asked one model to draft, another call to critique the prose and select components, and sometimes sent that critique back through tools or a separate rewrite. Its results were not consistently better: the saved 55-turn run had 20 unexpected tool failures (18 invalid arguments) and 272 provider calls. Rejected local arguments often turned into an empty argument object and an uninformative status. The advertised interface also required a projection even though the data engine supplies defaults.
+
+The active web runtime replaces that feedback loop with exploration and a single presentation step:
+
+- A public explanation, greeting, or clarification can finish on the first Qwen response. A public response is not evidence of a connected source.
+- For private business questions the model reads the current sheets, counts or groups rows in Python, and follows confirmed selectors as necessary. Query arguments use the canonical column vocabulary; familiar ingestion aliases are normalized. The named shipment resolver returns box IDs by default (or merchandise when requested), never a blanket set of historical transport columns. Specific stored facts can still be read with query_records. Missing projections use the engine's default; omitted comparison operators mean equality. An unknown column, bad comparison or unauthorized identifier never widens a filter.
+- Only verified rows, grouped quantities, transport observations, provenance and renderable view IDs enter tool receipts. Provider messages carry a compact label-to-value map, not repeated per-cell envelopes. Private filenames are placeholders hydrated only for local display.
+- The carrier tool schemas appear when a box is available; previous selectors are offered for recall only when there is a prior scope. The native `answer_from` handoff selects receipts by their current turn IDs; if the model stops normally or exhausts its budget, the same author can still use the bounded observations already obtained. Neither the handoff nor the presentation frame performs business I/O.
+- The author receives the current question and evidence, not speculative research drafts. Its only output action, `present_answer`, supplies ordinary prose and optional receipt-backed views. This action does not read or modify anything. The server owns the rows, vessel coordinates, and event timestamps. A genuine lookup failure can be retried during exploration; publication does not reopen the search or trigger a second semantic reviewer.
+- Recent user questions remain part of the conversation, but previous business answers and row payloads do not. Follow-ups explicitly recover previous selectors, not old business facts. A supplier lookup remains restricted to a scoped Sandbox target; local-only requests retain their outbound veto. Ambiguous stores, disputed containers, separate quantity units, upload-generation invalidation, write confirmation, and credential boundaries still use the existing deterministic services.
+
+This does not prove every sentence of natural language. A source-scoped number or ETA may be genuine while the model still misunderstands what the user meant. Compare *visible* answers, tool traces, and rendered components, not just HTTP status or a tool invocation.
+
+## Reproduction and recovery
+The existing frozen 55-turn comparison is documented in `evaluation/AUTONOMY.md`. The separate eight-turn transfer test uses new synthetic upload contents and seeded quantities: inside the chosen checkout run `.venv/bin/python evaluation/evaluate_transfer.py --project "$PWD" --output /tmp/oceanpilot-transfer.json --live`. This sends synthetic data to the configured Qwen account; carrier I/O is blocked. The real Chrome harness is `frontend/tests/outcome-chat.mjs` and uses actual Safecube Sandbox responses, not production shipments.
+
+The working checkout was not switched or restarted. Baseline: `3015e99`. Previous candidate: `b00c8f9`, preserved by tag `oceanpilot-before-lean-b00c8f9`. Historical implementation notes remain available at that tag.

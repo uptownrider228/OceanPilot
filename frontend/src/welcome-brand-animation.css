@@ -1,0 +1,179 @@
+/* Scene styling and timing from the supplied 2.5D animation. */
+.oceanpilot-animation {
+  --opa-duration: 13.2s;
+  --opa-iterations: 1;
+  --opa-ease: cubic-bezier(.46, .04, .46, 1);
+  --opa-carry: cubic-bezier(.30, .06, .54, .99);
+  display: block;
+  inline-size: min(304px, 100%, 55vh);
+  aspect-ratio: 960 / 386;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+
+.oceanpilot-animation .opa__canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: hidden;
+}
+
+.oceanpilot-animation .opa__rest { display: none; }
+.oceanpilot-animation[data-mode="static"] .opa__rest { display: inline; }
+.oceanpilot-animation[data-mode="static"] .opa__motion { display: none; }
+
+.oceanpilot-animation .opa__scene,
+.oceanpilot-animation .opa__scene * {
+  transform-origin: 0 0;
+}
+
+.oceanpilot-animation .opa__scene .opa__convoy { transform: translateX(220px); }
+.oceanpilot-animation .opa__scene .opa__cargo-route { transform: translate(-58px, 233px); }
+.oceanpilot-animation .opa__scene .opa__trolley--origin { transform: translateX(162px); }
+.oceanpilot-animation .opa__scene .opa__trolley--destination { transform: translateX(636px); }
+.oceanpilot-animation .opa__scene .opa__trolley--origin .opa__hook { transform: translateY(80px); }
+.oceanpilot-animation .opa__scene .opa__trolley--destination .opa__hook { transform: translateY(7px); }
+.oceanpilot-animation .opa__scene .opa__wake,
+.oceanpilot-animation .opa__scene .opa__mark-reveal,
+.oceanpilot-animation .opa__scene .opa__port--destination { opacity: 0; }
+
+/* Each element reads the same CSS clock. The tracked container is inside
+   the convoy group, so its sailing and heave transforms are identical. */
+.oceanpilot-animation .opa__scene--active .opa__convoy,
+.oceanpilot-animation .opa__scene--active .opa__swell,
+.oceanpilot-animation .opa__scene--active .opa__wake,
+.oceanpilot-animation .opa__scene--active .opa__waterline,
+.oceanpilot-animation .opa__scene--active .opa__sea,
+.oceanpilot-animation .opa__scene--active .opa__port,
+.oceanpilot-animation .opa__scene--active .opa__cargo-route,
+.oceanpilot-animation .opa__scene--active .opa__trolley,
+.oceanpilot-animation .opa__scene--active .opa__hook,
+.oceanpilot-animation .opa__scene--active .opa__mark-reveal {
+  animation-duration: var(--opa-duration);
+  animation-delay: var(--opa-delay, 0ms);
+  animation-iteration-count: var(--opa-iterations);
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.oceanpilot-animation .opa__scene--active .opa__convoy { animation-name: opa-convoy; }
+.oceanpilot-animation .opa__scene--active .opa__swell { animation-name: opa-swell; }
+.oceanpilot-animation .opa__scene--active .opa__sea { animation-name: opa-sea; }
+.oceanpilot-animation .opa__scene--active .opa__wake { animation-name: opa-wake; }
+.oceanpilot-animation .opa__scene--active .opa__waterline { animation-name: opa-waterline; }
+.oceanpilot-animation .opa__scene--active .opa__port--origin { animation-name: opa-port-origin; }
+.oceanpilot-animation .opa__scene--active .opa__port--destination { animation-name: opa-port-destination; }
+.oceanpilot-animation .opa__scene--active .opa__cargo-route { animation-name: opa-tracked-cargo; }
+.oceanpilot-animation .opa__scene--active .opa__trolley--origin { animation-name: opa-trolley-origin; }
+.oceanpilot-animation .opa__scene--active .opa__trolley--origin .opa__hook { animation-name: opa-hook-origin; }
+.oceanpilot-animation .opa__scene--active .opa__trolley--destination { animation-name: opa-trolley-destination; }
+.oceanpilot-animation .opa__scene--active .opa__trolley--destination .opa__hook { animation-name: opa-hook-destination; }
+.oceanpilot-animation .opa__scene--active .opa__mark-reveal { animation-name: opa-mark-reveal; }
+
+/* 0–26.4% berth & load · 26.4–62.8% sail · 62.8–87.8% unload · 87.8–100% resolve */
+@keyframes opa-convoy {
+  0%, 26.4% { transform: translate(220px, 0) scale(1); }
+  26.4% { animation-timing-function: cubic-bezier(.52, .01, .46, 1); }
+  62.8%, 90.55% { transform: translate(501px, 0) scale(1); }
+  90.55% { animation-timing-function: cubic-bezier(.30, .06, .18, 1); }
+  96.4%, 100% { transform: translate(277px, -182px) scale(1.63); }
+}
+
+@keyframes opa-swell {
+  0%, 29%, 63%, 100% { transform: translateY(0); }
+  29%, 34%, 40.5%, 47%, 52.5%, 58% { animation-timing-function: ease-in-out; }
+  34%, 47% { transform: translateY(-3.2px); }
+  40.5%, 52.5%, 58% { transform: translateY(1.3px); }
+  55% { transform: translateY(-1.8px); animation-timing-function: ease-in-out; }
+}
+
+@keyframes opa-sea {
+  0%, 87.8% { opacity: 1; }
+  92.6%, 100% { opacity: 0; }
+}
+
+@keyframes opa-wake {
+  0%, 26.4% { opacity: 0; transform: translateX(22px); }
+  35% { opacity: .82; }
+  50% { opacity: 1; }
+  58.6% { opacity: .58; }
+  65%, 100% { opacity: 0; transform: translateX(-28px); }
+}
+
+@keyframes opa-waterline {
+  0%, 26.4%, 63%, 88.7% { opacity: .42; }
+  34%, 56% { opacity: .74; }
+  92%, 100% { opacity: 0; }
+}
+
+@keyframes opa-port-origin {
+  0%, 29.5% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+
+@keyframes opa-port-destination {
+  0%, 51.5% { opacity: 0; }
+  61%, 87.8% { opacity: 1; }
+  91.7%, 100% { opacity: 0; }
+}
+
+@keyframes opa-tracked-cargo {
+  0%, 4.1% { transform: translate(-58px, 233px); opacity: 1; }
+  4.1%, 18.45%, 66%, 79.6% { animation-timing-function: var(--opa-ease); }
+  10.1% { transform: translate(-58px, 125px); animation-timing-function: var(--opa-carry); }
+  18.45% { transform: translate(135px, 125px); }
+  23.85%, 66% { transform: translate(135px, 183px); }
+  71.45% { transform: translate(135px, 125px); animation-timing-function: var(--opa-carry); }
+  79.6% { transform: translate(322px, 125px); }
+  84.5%, 87.8% { transform: translate(322px, 233px); opacity: 1; }
+  90.4%, 100% { transform: translate(322px, 233px); opacity: 0; }
+}
+
+@keyframes opa-trolley-origin {
+  0%, 10.1% { transform: translateX(162px); }
+  10.1% { animation-timing-function: var(--opa-carry); }
+  18.45%, 26.4% { transform: translateX(355px); }
+  26.4% { animation-timing-function: var(--opa-ease); }
+  35%, 100% { transform: translateX(317px); }
+}
+
+@keyframes opa-hook-origin {
+  0% { transform: translateY(80px); }
+  0%, 4.1%, 18.45%, 23.85% { animation-timing-function: var(--opa-ease); }
+  4.1% { transform: translateY(115px); }
+  10.1%, 18.45% { transform: translateY(7px); }
+  23.85% { transform: translateY(65px); }
+  27.1%, 100% { transform: translateY(7px); }
+}
+
+@keyframes opa-trolley-destination {
+  0%, 71.45% { transform: translateX(636px); }
+  71.45% { animation-timing-function: var(--opa-carry); }
+  79.6%, 100% { transform: translateX(823px); }
+}
+
+@keyframes opa-hook-destination {
+  0%, 62.8% { transform: translateY(7px); }
+  62.8%, 66%, 79.6%, 84.5% { animation-timing-function: var(--opa-ease); }
+  66% { transform: translateY(65px); }
+  71.45%, 79.6% { transform: translateY(7px); }
+  84.5% { transform: translateY(115px); }
+  88.8%, 100% { transform: translateY(57px); }
+}
+
+@keyframes opa-mark-reveal {
+  0%, 91% { opacity: 0; }
+  96.4%, 100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oceanpilot-animation .opa__motion { display: none; }
+  .oceanpilot-animation[data-mode] .opa__motion .opa__scene,
+  .oceanpilot-animation[data-mode] .opa__motion .opa__scene * { animation: none; }
+  .oceanpilot-animation .opa__rest { display: inline; }
+}
+
+@media (max-width: 760px) {
+  .oceanpilot-animation { inline-size: min(240px, 100%, 55vh); }
+}

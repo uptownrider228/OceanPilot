@@ -1,0 +1,48 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments and Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Local response logs and macOS files
+safecube-response*.json
+.DS_Store
+
+# Local model catalog (references credential variables in .env)
+llm_models.local.json
+.phase05/
+
+# OceanPilot frontend local build and test files
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.runtime/
+
+# Private per-browser sources, originals and write audit
+.phase07b/
+
+# Never publish visitor exports, private workbooks, or credential artifacts.
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.tsv
+*.log
+*.pem
+*.key
+*.p12
+uploads/
+exports/
+reports/
+!examples/demo-ledger.csv
+!examples/demo-tracker.csv

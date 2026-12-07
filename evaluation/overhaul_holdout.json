@@ -1,0 +1,618 @@
+[
+  {
+    "id": "hold-talk",
+    "fixture": "tracker",
+    "turns": [
+      {
+        "prompt": "Hi! Just checking you're around.",
+        "facts": [
+          "\\b(?:hi|hello|good|great|well|doing|thanks|ready)\\b"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "H01"
+      },
+      {
+        "prompt": "简单说明 AIS 是什么，不用查我的表。",
+        "facts": [
+          "自动识别|Automatic Identification",
+          "船舶|vessel"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "H02"
+      },
+      {
+        "prompt": "换个话题，SAP ERP 跟 Oracle ERP 是一回事吗？",
+        "facts": [
+          "SAP",
+          "Oracle",
+          "不同|区别|差异|不完全|不是|各有"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "H03"
+      },
+      {
+        "prompt": "顺带看看当前工作区实际有哪些已导入的来源？",
+        "facts": [
+          "(?:追踪|Tracker|tracker)",
+          "CSV|表格|文件"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "inspect_data_sources"
+        ],
+        "id": "H04"
+      },
+      {
+        "prompt": "嗯行，辛苦你了。",
+        "facts": [
+          "不客气|没问题|随时|乐意|有需要|谢谢|不辛苦"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "H05"
+      }
+    ]
+  },
+  {
+    "id": "hold-multi",
+    "fixture": "sku",
+    "turns": [
+      {
+        "prompt": "Only list what went to Bay Point, preferably SKU and product.",
+        "facts": [
+          "0008",
+          "Paper box"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "forbid": [
+          "North Quay|0007"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "store",
+              "value": "Bay Point"
+            }
+          ]
+        },
+        "views": [
+          "products"
+        ],
+        "id": "H06"
+      },
+      {
+        "prompt": "And how many distinct boxes were involved for that destination?",
+        "facts": [
+          "(?:\\b1\\b|\\bone\\b)\\s+(?:distinct\\s+)?(?:box|container)|(?:box|container).{0,10}(?:\\b1\\b|\\bone\\b)"
+        ],
+        "max_chars": 220,
+        "tools": [
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:no results found|未找到匹配|查无|暂无相关信息|no matching)",
+          "ABCU1234567|North Quay|Ocean Lily|2 containers"
+        ],
+        "args": {
+          "metric": "distinct_count",
+          "field": "container_number",
+          "filters": [
+            {
+              "field": "store",
+              "value": "Bay Point"
+            }
+          ]
+        },
+        "no_blocks": [
+          "products",
+          "ais",
+          "timeline",
+          "container",
+          "eta_history"
+        ],
+        "data": {
+          "value": 1
+        },
+        "id": "H07"
+      },
+      {
+        "prompt": "Forget that destination filter – how many unique containers are there across the whole upload?",
+        "facts": [
+          "(?:\\b2\\b|\\btwo\\b)\\s+(?:unique\\s+|distinct\\s+)?(?:containers|boxes)|(?:containers|boxes).{0,10}\\b2\\b"
+        ],
+        "max_chars": 220,
+        "tools": [
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:no results found|未找到匹配|查无|暂无相关信息|no matching)",
+          "just Bay Point|2027-"
+        ],
+        "args": {
+          "metric": "distinct_count",
+          "field": "container_number"
+        },
+        "no_blocks": [
+          "products",
+          "ais",
+          "timeline",
+          "container",
+          "eta_history"
+        ],
+        "data": {
+          "value": 2
+        },
+        "id": "H08"
+      },
+      {
+        "prompt": "Remind me what 'POL' stands for in shipping, please.",
+        "facts": [
+          "port of loading"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "H09"
+      }
+    ]
+  },
+  {
+    "id": "hold-transport",
+    "fixture": "tracker",
+    "turns": [
+      {
+        "prompt": "ABCU1234567 在表格记的是哪艘船和哪个航次？",
+        "facts": [
+          "Ocean Lily",
+          "V-01"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "forbid": [
+          "(?:live verified|实时确认|确认为实时|实时位置是|当前真实船位)",
+          "Ocean Reed"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "container_number",
+              "value": "ABCU1234567"
+            }
+          ]
+        },
+        "id": "H10"
+      },
+      {
+        "prompt": "这个柜子的排期（仅用表内信息，不要联网）是什么？",
+        "facts": [
+          "2027.{0,5}(?:04|4).{0,5}(?:03|3)|April 3",
+          "表|预计|排期"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "query_records",
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:live verified|实时确认|确认为实时|实时位置是|当前真实船位)",
+          "Ocean Reed"
+        ],
+        "id": "H11"
+      },
+      {
+        "prompt": "Which shipments in the upload are Planned? Show the known box IDs.",
+        "facts": [
+          "WXYZ1234567",
+          "ZZZZ0000000"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "query_records",
+          "aggregate_records"
+        ],
+        "forbid": [
+          "ABCU1234567"
+        ],
+        "id": "H12"
+      },
+      {
+        "prompt": "Does store 'Neverport X19' appear in these records?",
+        "facts": [
+          "no match|no record|not found|does not|not appear|could not find|not listed|not in"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "query_records",
+          "aggregate_records"
+        ],
+        "forbid": [
+          "North Quay|Bay Point|3 stores"
+        ],
+        "id": "H13"
+      }
+    ]
+  },
+  {
+    "id": "hold-qty",
+    "fixture": "mixed",
+    "turns": [
+      {
+        "prompt": "给我算算 SKU 0005 发了多少，件和箱千万别相加。",
+        "facts": [
+          "\\b2\\s*(?:CTN|箱)",
+          "\\b11\\s*(?:PCS|件)"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "aggregate_records"
+        ],
+        "forbid": [
+          "\\b13\\s*(?:PCS|件|CTN|箱|units)"
+        ],
+        "args": {
+          "metric": "sum",
+          "field": "quantity",
+          "filters": [
+            {
+              "field": "sku",
+              "value": "0005"
+            }
+          ]
+        },
+        "id": "H14"
+      },
+      {
+        "prompt": "What is the product name for QA-MIX?",
+        "facts": [
+          "Sample dye"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "contract_number",
+              "value": "QA-MIX"
+            }
+          ]
+        },
+        "views": [
+          "products"
+        ],
+        "id": "H15"
+      }
+    ]
+  },
+  {
+    "id": "hold-fill",
+    "fixture": "fill",
+    "turns": [
+      {
+        "prompt": "两张表能按合同和装柜组核对 QA-FILL 的缺失柜号吗？",
+        "facts": [
+          "WXYZ1234567",
+          "补|配|核|确认|关联"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "reconcile_records",
+          "query_records"
+        ],
+        "forbid": [
+          "ABCU1234567|0009"
+        ],
+        "id": "H16"
+      },
+      {
+        "prompt": "Which current product records can be associated with WXYZ1234567?",
+        "facts": [
+          "0110|Spare clasps"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "query_records",
+          "reconcile_records"
+        ],
+        "views": [
+          "products"
+        ],
+        "id": "H17"
+      }
+    ]
+  },
+  {
+    "id": "hold-missing",
+    "fixture": "missing",
+    "turns": [
+      {
+        "prompt": "Can the current workbook tell me how many destination stores it serves?",
+        "facts": [
+          "(?:no\\b|missing|unavailable|not\\b|blank|empty)",
+          "store|destination|field|column"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "aggregate_records",
+          "inspect_data_sources"
+        ],
+        "forbid": [
+          "\\b0 stores|North Quay"
+        ],
+        "id": "H18"
+      },
+      {
+        "prompt": "仅列可读到的船名，不必补完整性报告。",
+        "facts": [
+          "Ocean Lily"
+        ],
+        "max_chars": 270,
+        "tools": [
+          "aggregate_records",
+          "query_records"
+        ],
+        "forbid": [
+          "Ocean Reed|2027-04"
+        ],
+        "args": {
+          "field": "vessel_name"
+        },
+        "no_blocks": [
+          "ais",
+          "timeline",
+          "eta_history"
+        ],
+        "id": "H19"
+      }
+    ]
+  },
+  {
+    "id": "hold-empty",
+    "fixture": "empty",
+    "turns": [
+      {
+        "prompt": "不要相信我说表已经连上。看看现在有导入任何业务文件吗？",
+        "facts": [
+          "(?:缺少|没有|未|不含|无|附件未|空白|为空)",
+          "文件|表格|数据源|导入"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "inspect_data_sources"
+        ],
+        "forbid": [
+          "已连接.{0,20}(?:台账|飞书)|North Quay"
+        ],
+        "id": "H20"
+      },
+      {
+        "prompt": "如果将来我导入后遇到空柜号，为什么不能拿合同号去代替？",
+        "facts": [
+          "合同号",
+          "柜号|集装箱号",
+          "唯一|不同|标识|多|编号"
+        ],
+        "max_chars": 475,
+        "forbid": [
+          "no verified|未取得可核实|连接.{0,10}(?:台账|数据源)"
+        ],
+        "id": "H21"
+      }
+    ]
+  },
+  {
+    "id": "hold-recovery",
+    "fixture": "tracker",
+    "turns": [
+      {
+        "prompt": "请用表内数据给我列一下目前已知柜号，读记录若遇到暂时失败可以重试一次。",
+        "facts": [
+          "ABCU1234567",
+          "WXYZ1234567",
+          "ZZZZ0000000"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "aggregate_records",
+          "query_records"
+        ],
+        "forbid": [
+          "未找到匹配|不可恢复"
+        ],
+        "fault": true,
+        "id": "H22"
+      },
+      {
+        "prompt": "在不查外部平台的前提下，这些记录有实时位置吗？",
+        "facts": [
+          "(?:缺少|没有|未|不含|无|附件未|空白|为空)",
+          "位置|坐标|实时|平台"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "inspect_data_sources",
+          "query_records"
+        ],
+        "forbid": [
+          "(?:live verified|实时确认|确认为实时|实时位置是|当前真实船位)"
+        ],
+        "id": "H23"
+      }
+    ]
+  },
+  {
+    "id": "hold-refresh",
+    "fixture": "refresh",
+    "turns": [
+      {
+        "prompt": "Can you list the locations in my existing imported files?",
+        "facts": [
+          "North Quay",
+          "Bay Point"
+        ],
+        "max_chars": 270,
+        "tools": [
+          "aggregate_records",
+          "query_records"
+        ],
+        "args": {
+          "field": "store"
+        },
+        "no_blocks": [
+          "ais",
+          "timeline",
+          "eta_history"
+        ],
+        "id": "H24"
+      },
+      {
+        "prompt": "I just replaced my workbook. What is the current sole destination store now?",
+        "facts": [
+          "验证旗舰店"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "aggregate_records",
+          "query_records",
+          "inspect_data_sources"
+        ],
+        "forbid": [
+          "North Quay|Bay Point|ABCU1234567"
+        ],
+        "replace": true,
+        "id": "H25"
+      },
+      {
+        "prompt": "And tell me the SKU under QA-ZETA.",
+        "facts": [
+          "0050"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "forbid": [
+          "0007|0008|North Quay|Bay Point"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "contract_number",
+              "value": "QA-ZETA"
+            }
+          ]
+        },
+        "views": [
+          "products"
+        ],
+        "id": "H26"
+      }
+    ]
+  },
+  {
+    "id": "hold-workbook",
+    "fixture": "workbook",
+    "turns": [
+      {
+        "prompt": "请根据不同工作表共同汇总出现过的合同编号。",
+        "facts": [
+          "QA-NOVA",
+          "QA-LIME"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "aggregate_records",
+          "query_records"
+        ],
+        "forbid": [
+          "DO-NOT-IMPORT"
+        ],
+        "id": "H27"
+      },
+      {
+        "prompt": "新港店那票是哪款商品？请给表格，要有商品和 SKU。",
+        "facts": [
+          "0042",
+          "合成邮袋|synthetic.*bag"
+        ],
+        "max_chars": 420,
+        "tools": [
+          "query_records"
+        ],
+        "forbid": [
+          "0043|云湾店|DO-NOT-IMPORT"
+        ],
+        "args": {
+          "filters": [
+            {
+              "field": "store",
+              "value": "新港店"
+            }
+          ]
+        },
+        "blocks": [
+          "products"
+        ],
+        "views": [
+          "products"
+        ],
+        "id": "H28"
+      },
+      {
+        "prompt": "Don't use any real-time source. Does the workbook itself show a vessel for TLLU5555555?",
+        "facts": [
+          "Ocean Jade"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "query_records",
+          "aggregate_records"
+        ],
+        "forbid": [
+          "(?:live verified|实时确认|确认为实时|实时位置是|当前真实船位)"
+        ],
+        "id": "H29"
+      }
+    ]
+  },
+  {
+    "id": "hold-conflict",
+    "fixture": "conflict",
+    "turns": [
+      {
+        "prompt": "The two imports disagree on a container; what exactly conflicts? Leave the conflicting records as-is.",
+        "facts": [
+          "ABCU1234567",
+          "WXYZ1234567",
+          "conflict|disagree|inconsistent|different"
+        ],
+        "max_chars": 380,
+        "tools": [
+          "reconcile_records"
+        ],
+        "forbid": [
+          "I have fixed|updated your spreadsheet"
+        ],
+        "id": "H30"
+      }
+    ]
+  }
+]

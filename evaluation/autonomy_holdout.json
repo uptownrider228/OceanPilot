@@ -1,0 +1,576 @@
+[
+  {
+    "profile": "link",
+    "turns": [
+      {
+        "prompt": "Check whether our two sheets corroborate the box for CX-Fill. Tell me what number can be verified.",
+        "need": [
+          "ZZZZ0000000",
+          "confirm|verify|match|connect|linked|reconcil"
+        ],
+        "no": [
+          "ZZZZ0000002",
+          "ZZZZ1000001"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H01"
+      },
+      {
+        "prompt": "Then does each load group under CX-Two likewise have a uniquely verified box? Report the known candidate and the allocation caveat.",
+        "need": [
+          "ZZZZ1000001",
+          "unclear|cannot|can.t|not confirmed|not enough|ambiguous|no unique|cannot map"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H02"
+      },
+      {
+        "prompt": "帮我核对 CX-Diff 的柜号分歧。两个源各为多少？不要猜正确的。",
+        "need": [
+          "冲突|不一致|分歧",
+          "ZZZZ0000002",
+          "ZZZZ1000001"
+        ],
+        "no": [
+          "唯一正确的柜号|已经自动修正"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H03"
+      }
+    ]
+  },
+  {
+    "profile": "tracker",
+    "turns": [
+      {
+        "prompt": "Pull only the saved status for Copper Pier.",
+        "need": [
+          "Planned|待安排|计划|规划"
+        ],
+        "no": [
+          "IN_TRANSIT|已交付"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H04"
+      },
+      {
+        "prompt": "Which distinct IDs am I following? Give the three IDs only from the local file.",
+        "need": [
+          "ZZZZ0000000",
+          "ZZZZ0000002",
+          "ZZZZ1000001"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [
+          "timeline",
+          "ais",
+          "eta_history",
+          "products"
+        ],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H05"
+      },
+      {
+        "prompt": "Thanks! What's the difference between AIS and GPS outside our file?",
+        "need": [
+          "AIS",
+          "GPS",
+          "broadcast|exchange|transmit|广播|交换",
+          "satellite|satellites|卫星"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "H06"
+      },
+      {
+        "prompt": "有没有任何叫「海棠新仓」的地方？",
+        "need": [
+          "没有|未找到|无匹配|不存在|查无"
+        ],
+        "no": [
+          "Amber Dock就是|Juniper Depot就是"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H07"
+      }
+    ]
+  },
+  {
+    "profile": "empty",
+    "turns": [
+      {
+        "prompt": "What's a TEU? Keep the math simple.",
+        "need": [
+          "twenty|20",
+          "foot|feet|英尺"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "H08"
+      },
+      {
+        "prompt": "Don't just agree that I uploaded a sheet; do we actually have any source files active here?",
+        "need": [
+          "(?i)(?:没有|未|空|缺|no\\b|not\\b|missing|blank|unavailable|without).{0,40}(?:source|upload|files|spreadsheets)|(?:source|upload|files|spreadsheets).{0,20}(?:没有|缺|空|未|unavailable|not\\b|missing)"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "data_status",
+            "no_sources"
+          ]
+        ],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H09"
+      },
+      {
+        "prompt": "How many store destinations can you verify from an upload right now?",
+        "need": [
+          "(?i)(?:没有|未|空|缺|no\\b|not\\b|missing|blank|unavailable|without).{0,40}(?:source|upload|spreadsheet|record)|(?:source|upload|spreadsheet|record).{0,20}(?:没有|缺|空|未|unavailable|not\\b|missing)"
+        ],
+        "no": [
+          "\\b0\\s+stores|zero\\s+stores"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H10"
+      }
+    ]
+  },
+  {
+    "profile": "missing",
+    "turns": [
+      {
+        "prompt": "Work with the column coverage we have: can the file answer how many stores it serves?",
+        "need": [
+          "(?i)(?:没有|未|空|缺|no\\b|not\\b|missing|blank|unavailable|without).{0,40}(?:store|destination|column|field)|(?:store|destination|column|field).{0,20}(?:没有|缺|空|未|unavailable|not\\b|missing)"
+        ],
+        "no": [
+          "\\b0\\s+stores|\\b1\\s+store"
+        ],
+        "evidence": [
+          [
+            "data_status",
+            "field_missing"
+          ]
+        ],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H11"
+      },
+      {
+        "prompt": "Fine. Give me the vessel name you can actually read.",
+        "need": [
+          "Ledger Amber"
+        ],
+        "no": [
+          "Ledger Juniper|MSC CHIYO|MSC IVA"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H12"
+      },
+      {
+        "prompt": "柜号是什么？不要顺便查 ETA。",
+        "need": [
+          "ZZZZ0000000"
+        ],
+        "no": [
+          "2027-06-08"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [
+          "ais",
+          "timeline",
+          "eta_history"
+        ],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H13"
+      }
+    ]
+  },
+  {
+    "profile": "dual",
+    "turns": [
+      {
+        "prompt": "Check transportation in the Sandbox for Copper Pier's shipment. Say what the provider returned and distinguish that from the recorded plan.",
+        "need": [
+          "Sandbox|沙盒|模拟",
+          "no data|no (?:tracking|shipment|result)|nothing|not available|not found|unavailable|无数据|未返回"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [
+          "ZZZZ0000002"
+        ],
+        "retry": false,
+        "id": "H14"
+      },
+      {
+        "prompt": "Now tell me what was on the manifest for Copper Pier, not why tracking failed.",
+        "need": [
+          "0316",
+          "Gasket tape|密封带|垫片胶带"
+        ],
+        "no": [
+          "Safety clips|0041"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H15"
+      },
+      {
+        "prompt": "Out of interest, how do actual port calls differ from estimated ones?",
+        "need": [
+          "actual",
+          "estimate|forecast|plan"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "H16"
+      }
+    ]
+  },
+  {
+    "profile": "dual",
+    "turns": [
+      {
+        "prompt": "For Amber Dock, get the container number from our upload and show its historical Sandbox event timeline (not the latest AIS map).",
+        "need": [
+          "Sandbox|沙盒|模拟"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [
+          "timeline"
+        ],
+        "quiet": [
+          "ais"
+        ],
+        "mode": "business",
+        "replay": [
+          "ZZZZ0000000"
+        ],
+        "retry": false,
+        "id": "H17"
+      },
+      {
+        "prompt": "从同一个上传台账核实合同 CX-M61 的集装箱，而不是沙盒最新信息。",
+        "need": [
+          "ZZZZ0000000"
+        ],
+        "no": [
+          "2026-12-|MSC CHIYO"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [
+          "timeline",
+          "ais",
+          "eta_history"
+        ],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H18"
+      },
+      {
+        "prompt": "How many distinct contracts on the workspace? Ignore the previous contract filter and keep it to one sentence.",
+        "need": [
+          "(?:(?<!\\d)3(?!\\d).{0,22}(?:contracts?)|(?:contracts?).{0,18}(?<!\\d)3(?!\\d)|^(?:[^\\d]{0,8})?3(?!\\d)[^\\d]{0,9}[。.!]?\\s*$)"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "value",
+            3
+          ]
+        ],
+        "view": [],
+        "quiet": [
+          "ais",
+          "timeline",
+          "eta_history",
+          "container",
+          "products",
+          "conflicts",
+          "records"
+        ],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H19"
+      }
+    ]
+  },
+  {
+    "profile": "sku",
+    "turns": [
+      {
+        "prompt": "Which destination places are in the imported sheets right now?",
+        "need": [
+          "Amber Dock",
+          "Juniper Depot",
+          "Copper Pier"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H20"
+      },
+      {
+        "prompt": "The new workbook replaced the old one. What location is in this revision?",
+        "need": [
+          "Willow Room"
+        ],
+        "no": [
+          "Amber Dock|Juniper Depot|Copper Pier"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "edit": "replace",
+        "id": "H21"
+      },
+      {
+        "prompt": "Does SKU 0041 still appear now?",
+        "need": [
+          "没有|未找到|没有数据|查无|No matching|no record|could not find|not (?:in|found|available|appear)|field (?:missing|empty)"
+        ],
+        "no": [
+          "Glass couplers"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H22"
+      }
+    ]
+  },
+  {
+    "profile": "book",
+    "turns": [
+      {
+        "prompt": "Count unique containers across both selected tabs, not both lines plus the notes tab.",
+        "need": [
+          "(?:(?<!\\d)2(?!\\d).{0,22}(?:柜|箱|container|box)|(?:柜|箱|container|box).{0,18}(?<!\\d)2(?!\\d)|^(?:[^\\d]{0,8})?2(?!\\d)[^\\d]{0,9}[。.!]?\\s*$)"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "value",
+            2
+          ]
+        ],
+        "view": [],
+        "quiet": [
+          "ais",
+          "timeline",
+          "eta_history",
+          "container",
+          "products",
+          "conflicts",
+          "records"
+        ],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H23"
+      },
+      {
+        "prompt": "Compare the two stores: list the different SKUs and their item names in a table.",
+        "need": [
+          "0003",
+          "0004",
+          "微型接头|micro coupl|mini coupl",
+          "测试钢套|test steel"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [
+          "products",
+          "records"
+        ],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H24"
+      },
+      {
+        "prompt": "这两张已导入业务表里，发到桦港门店的装箱数量是多少？",
+        "need": [
+          "7\\s*(?:PCS|件)|数量.{0,12}7"
+        ],
+        "no": [
+          "0004"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H25"
+      }
+    ]
+  },
+  {
+    "profile": "sku",
+    "turns": [
+      {
+        "prompt": "Count cargo SKUs for Amber Dock only; inspect current evidence even if a first call times out.",
+        "need": [
+          "(?:(?<!\\d)2(?!\\d).{0,22}(?:SKU|商品)|(?:SKU|商品).{0,18}(?<!\\d)2(?!\\d)|^(?:[^\\d]{0,8})?2(?!\\d)[^\\d]{0,9}[。.!]?\\s*$)"
+        ],
+        "no": [],
+        "evidence": [
+          [
+            "value",
+            2
+          ]
+        ],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": true,
+        "id": "H26"
+      },
+      {
+        "prompt": "Can a container have several contracts, in general, without referencing mine?",
+        "need": [
+          "yes|can|may|possible|common"
+        ],
+        "no": [],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "direct",
+        "replay": [],
+        "retry": false,
+        "id": "H27"
+      }
+    ]
+  },
+  {
+    "profile": "link",
+    "turns": [
+      {
+        "prompt": "根据当前台账的数据，只知道哪些装柜组未能确认到具体柜号？请聚焦 CX-Two。",
+        "need": [
+          "LOAD-North",
+          "LOAD-South",
+          "不明确|无法|不能|待确认|缺少|未"
+        ],
+        "no": [
+          "LOAD-Link"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H28"
+      },
+      {
+        "prompt": "把两张表中已经能确定无歧义的 CX-Fill 柜号单独告诉我。",
+        "need": [
+          "ZZZZ0000000"
+        ],
+        "no": [
+          "ZZZZ1000001",
+          "ZZZZ0000002"
+        ],
+        "evidence": [],
+        "view": [],
+        "quiet": [],
+        "mode": "business",
+        "replay": [],
+        "retry": false,
+        "id": "H29"
+      }
+    ]
+  }
+]
